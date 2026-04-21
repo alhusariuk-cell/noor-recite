@@ -114,3 +114,45 @@ app.json            # Even Hub manifest
 - **Arabic font**: UthmanicHafs — the standard Quranic typeface
 - **Speech recognition**: [Groq Whisper](https://console.groq.com/) (whisper-large-v3-turbo)
 - **SDK**: [Even Realities Even Hub SDK](https://hub.evenrealities.com/docs)
+
+---
+
+## Contributing
+
+Contributions are welcome and appreciated. This project is part of a broader effort to make Quranic tools accessible on wearable devices — any improvement, however small, is meaningful.
+
+### How to contribute
+
+1. **Fork** the repository on GitHub
+2. **Create a branch** for your feature or fix: `git checkout -b feature/your-feature-name`
+3. **Make your changes** and commit with a clear message
+4. **Push** to your fork and open a **Pull Request**
+
+### Ideas for contributions
+
+- Bug fixes and stability improvements
+- **Tajweed error detection** — compare recitation against the diacritic corpus to identify mispronunciations (the diacritic text is already preserved in the corpus for this purpose)
+- Improved Arabic matching using phonetic distance metrics
+- Support for offline transcription (on-device Whisper)
+- Word-by-word highlighting on the G2 display
+- Support for additional reciters or recitation styles
+- Documentation and translations
+
+### Guidelines
+
+- Keep changes focused — one feature or fix per pull request
+- Test on a physical G2 device if possible, or describe your testing approach
+- Respect the existing code style (TypeScript, no external runtime dependencies)
+- All contributions must be compatible with the **GNU General Public License v3**
+
+### Reporting issues
+
+Please open a [GitHub Issue](../../issues) with a clear description of the problem, steps to reproduce, and your G2 firmware version and Even Hub app version. Including a screenshot of the Log tab is especially helpful for recognition issues.
+
+---
+
+## License
+
+This project is licensed under the **GNU General Public License v3.0** — see the [LICENSE](LICENSE) file for details.
+
+Any derivative work must also be distributed under GPL v3 and must make its source code available.
