@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Noor Recite</title>
+<style>
+  :root {
+    --bg:       #0d0d0d;
+    --surface:  #161616;
+    --surface2: #1e1e1e;
+    --border:   #2a2a2a;
+    --accent:   #00e676;
+    --accent2:  #00b84d;
+    --text:     #e8e8e8;
+    --muted:    #666;
+    --danger:   #ff5252;
+    --warn:     #ffcc00;
+    --radius:   12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    direction: ltr;
+  }
+  .header-icon { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+  .header-title { flex: 1; }
+  .header-title .app-name { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .header-title .app-name span { color: var(--accent); }
+  .header-title .app-sub  { font-size: 11px; color: var(--muted); }
+  .status-badge {
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    background: #1a1a1a; border: 1px solid var(--border);
+    color: var(--muted); white-space: nowrap;
+  }
+  .status-badge.connected { color: var(--accent); border-color: var(--accent2); }
+  .status-badge.listening { color: var(--danger); border-color: var(--danger); }
+
+  /* ── Main content ── */
+  .content { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px;
+  }
+
+  /* ── Big recite button ── */
+  .recite-btn {
+    width: 100%;
+    padding: 20px;
+    border-radius: var(--radius);
+    border: none;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #000;
+  }
+  .recite-btn:active { transform: scale(0.97); }
+  .recite-btn.listening {
+    background: var(--danger);
+    color: #fff;
+    animation: pulse-btn 1.5s ease-in-out infinite;
+  }
+  .recite-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  @keyframes pulse-btn {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,82,82,0.4); }
+    50%       { box-shadow: 0 0 0 12px rgba(255,82,82,0); }
+  }
+
+  /* ── Status card ── */
+  .status-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .status-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .status-label { font-size: 12px; color: var(--muted); flex: 1; }
+  .status-value { font-size: 13px; font-weight: 600; }
+  .status-value.green { color: var(--accent); }
+  .status-value.red   { color: var(--danger); }
+  .status-value.gold  { color: var(--warn); }
+
+  /* ── Ayah display ── */
+  .ayah-display {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    min-height: 80px;
+    text-align: right;
+    direction: rtl;
+    font-family: 'Amiri', 'Traditional Arabic', serif;
+    font-size: 20px;
+    line-height: 1.8;
+    color: #fff;
+  }
+  .ayah-display.empty {
+    color: var(--muted); font-size: 14px; font-family: sans-serif;
+    text-align: center; direction: ltr; padding-top: 28px;
+  }
+  .ayah-ref {
+    font-size: 11px; color: var(--muted); text-align: left;
+    direction: ltr; margin-top: 8px; font-family: sans-serif;
+  }
+
+  /* ── Info box ── */
+  .info-box {
+    background: #0d1f0d;
+    border: 1px solid #1a3d1a;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #6dbf6d;
+    line-height: 1.6;
+  }
+  .info-box strong { color: var(--accent); }
+
+  /* ── Transcript log ── */
+  .transcript-log {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 160px;
+    overflow-y: auto;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: monospace;
+  }
+  .transcript-log .entry { padding: 2px 0; border-bottom: 1px solid #1a1a1a; }
+  .transcript-log .entry.matched { color: var(--accent); }
+  .transcript-log .entry.error   { color: var(--danger); }
+  .transcript-log .entry.info    { color: var(--warn); }
+
+  /* ── Settings ── */
+  .settings-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-label { font-size: 13px; flex: 1; }
+  .settings-input {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-size: 13px;
+    padding: 6px 10px; width: 140px;
+  }
+  .settings-input:focus { outline: none; border-color: var(--accent); }
+
+  /* ── Surah selector ── */
+  .surah-list {
+    max-height: 220px; overflow-y: auto;
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .surah-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.15s;
+  }
+  .surah-item:last-child { border-bottom: none; }
+  .surah-item:hover { background: var(--surface2); }
+  .surah-item.active { background: #0d2b1a; border-left: 3px solid var(--accent); }
+  .surah-num  { font-size: 11px; color: var(--muted); width: 28px; font-family: monospace; }
+  .surah-name { flex: 1; font-size: 16px; direction: rtl; text-align: right; font-family: 'Amiri', serif; }
+  .surah-page { font-size: 11px; color: var(--muted); font-family: monospace; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #222; border: 1px solid var(--border);
+    color: var(--text); padding: 10px 20px; border-radius: 20px;
+    font-size: 13px; z-index: 999; opacity: 0;
+    transition: opacity 0.3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .tab {
+    flex: 1; padding: 10px; text-align: center; font-size: 12px;
+    font-weight: 600; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <img src="/icon-recite.png" class="header-icon" alt="Noor Recite" onerror="this.style.display='none'">
+  <div class="header-title">
+    <div class="app-name">Noor <span>Recite</span></div>
+    <div class="app-sub">Even Realities G2</div>
+  </div>
+  <div class="status-badge" id="statusBadge">Connecting…</div>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- Big recite button -->
+  <button class="recite-btn" id="reciteBtn" onclick="toggleReciting()" disabled>
+    <span id="reciteBtnIcon">🎙</span>
+    <span id="reciteBtnText">Start Reciting</span>
+  </button>
+
+  <!-- Info box -->
+  <div class="info-box">
+    <strong>How it works:</strong> The G2 glasses microphone captures your recitation.
+    Audio is sent to Groq Whisper for transcription, then matched against the Quran corpus.
+    The matched ayah appears on the glasses display automatically.
+  </div>
+
+  <!-- Current ayah display -->
+  <div>
+    <div class="card-title" style="margin-bottom:8px">Now Showing on Glasses</div>
+    <div class="ayah-display empty" id="ayahDisplay">Waiting for recitation…</div>
+    <div class="ayah-ref" id="ayahRef"></div>
+  </div>
+
+  <!-- Status card -->
+  <div class="card">
+    <div class="card-title">Status</div>
+    <div class="status-row">
+      <div class="status-label">Plugin</div>
+      <div class="status-value" id="pluginStatus">Connecting…</div>
+    </div>
+    <div class="status-row">
+      <div class="status-label">Corpus</div>
+      <div class="status-value" id="corpusStatus">Loading…</div>
+    </div>
+    <div class="status-row">
+      <div class="status-label">Microphone</div>
+      <div class="status-value" id="micStatus">G2 glasses mic</div>
+    </div>
+    <div class="status-row">
+      <div class="status-label">Groq API</div>
+      <div class="status-value" id="apiStatus">—</div>
+    </div>
+    <div class="status-row">
+      <div class="status-label">Last transcription</div>
+      <div class="status-value" id="lastTranscript" style="font-size:11px;direction:rtl;text-align:right;font-family:serif">—</div>
+    </div>
+  </div>
+
+  <!-- Tabs: Surah selector / Settings / Log -->
+  <div class="card" style="padding:0">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('surah')">Surah</div>
+      <div class="tab" onclick="switchTab('settings')">Settings</div>
+      <div class="tab" onclick="switchTab('log')">Log</div>
+    </div>
+
+    <!-- Surah tab -->
+    <div class="tab-panel active" id="tab-surah" style="padding:12px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
+        Select a surah to set the starting position before reciting
+      </div>
+      <div class="surah-list" id="surahList"></div>
+    </div>
+
+    <!-- Settings tab -->
+    <div class="tab-panel" id="tab-settings" style="padding:12px">
+      <div class="settings-row">
+        <div class="settings-label">Groq API Key</div>
+        <input class="settings-input" type="password" id="groqKey" placeholder="gsk_…" oninput="saveSettings()">
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Chunk duration</div>
+        <select class="settings-input" id="chunkDuration" onchange="saveSettings()">
+          <option value="2">2s — fast</option>
+          <option value="3" selected>3s — default</option>
+          <option value="4">4s — slow</option>
+          <option value="5">5s — very slow</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">Match threshold</div>
+        <select class="settings-input" id="matchThreshold" onchange="saveSettings()">
+          <option value="0.45">0.45 — very loose</option>
+          <option value="0.55" selected>0.55 — default</option>
+          <option value="0.65">0.65 — strict</option>
+          <option value="0.75">0.75 — very strict</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Log tab -->
+    <div class="tab-panel" id="tab-log" style="padding:12px">
+      <div class="transcript-log" id="transcriptLog">
+        <div class="entry info">Log will appear here during recitation…</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── SURAHS list ──────────────────────────────────────────────────────────────
+const SURAHS = [
+  [1,'الفاتحة',1],[2,'البقرة',2],[3,'آل عمران',50],[4,'النساء',77],
+  [5,'المائدة',106],[6,'الأنعام',128],[7,'الأعراف',151],[8,'الأنفال',177],
+  [9,'التوبة',187],[10,'يونس',208],[11,'هود',221],[12,'يوسف',235],
+  [13,'الرعد',249],[14,'إبراهيم',255],[15,'الحجر',262],[16,'النحل',267],
+  [17,'الإسراء',282],[18,'الكهف',293],[19,'مريم',305],[20,'طه',312],
+  [21,'الأنبياء',322],[22,'الحج',332],[23,'المؤمنون',342],[24,'النور',350],
+  [25,'الفرقان',359],[26,'الشعراء',367],[27,'النمل',377],[28,'القصص',385],
+  [29,'العنكبوت',396],[30,'الروم',404],[31,'لقمان',411],[32,'السجدة',415],
+  [33,'الأحزاب',418],[34,'سبأ',428],[35,'فاطر',434],[36,'يس',440],
+  [37,'الصافات',446],[38,'ص',453],[39,'الزمر',458],[40,'غافر',467],
+  [41,'فصلت',477],[42,'الشورى',483],[43,'الزخرف',489],[44,'الدخان',496],
+  [45,'الجاثية',499],[46,'الأحقاف',502],[47,'محمد',507],[48,'الفتح',511],
+  [49,'الحجرات',515],[50,'ق',518],[51,'الذاريات',520],[52,'الطور',523],
+  [53,'النجم',526],[54,'القمر',528],[55,'الرحمن',531],[56,'الواقعة',534],
+  [57,'الحديد',537],[58,'المجادلة',542],[59,'الحشر',545],[60,'الممتحنة',549],
+  [61,'الصف',551],[62,'الجمعة',553],[63,'المنافقون',554],[64,'التغابن',556],
+  [65,'الطلاق',558],[66,'التحريم',560],[67,'الملك',562],[68,'القلم',564],
+  [69,'الحاقة',566],[70,'المعارج',568],[71,'نوح',570],[72,'الجن',572],
+  [73,'المزمل',574],[74,'المدثر',575],[75,'القيامة',577],[76,'الإنسان',578],
+  [77,'المرسلات',580],[78,'النبأ',582],[79,'النازعات',583],[80,'عبس',585],
+  [81,'التكوير',586],[82,'الانفطار',587],[83,'المطففين',587],[84,'الانشقاق',589],
+  [85,'البروج',590],[86,'الطارق',591],[87,'الأعلى',591],[88,'الغاشية',592],
+  [89,'الفجر',593],[90,'البلد',594],[91,'الشمس',595],[92,'الليل',595],
+  [93,'الضحى',596],[94,'الشرح',596],[95,'التين',597],[96,'العلق',597],
+  [97,'القدر',598],[98,'البينة',598],[99,'الزلزلة',599],[100,'العاديات',599],
+  [101,'القارعة',600],[102,'التكاثر',600],[103,'العصر',601],[104,'الهمزة',601],
+  [105,'الفيل',601],[106,'قريش',602],[107,'الماعون',602],[108,'الكوثر',602],
+  [109,'الكافرون',603],[110,'النصر',603],[111,'المسد',603],[112,'الإخلاص',604],
+  [113,'الفلق',604],[114,'الناس',604],
+];
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let isReciting      = false;
+let currentSurahIdx = 0;
+let groqApiKey      = '';
+let chunkDuration   = 3;
+let matchThreshold  = 0.55;
+let pollTimer       = null;
+let pluginReady     = false;
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  loadSettings();
+  buildSurahList();
+  startPolling();
+});
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+function loadSettings() {
+  groqApiKey     = localStorage.getItem('groq_key') || '';  // Enter your Groq API key in the Settings tab
+  chunkDuration  = parseInt(localStorage.getItem('chunk_dur') || '3');
+  matchThreshold = parseFloat(localStorage.getItem('match_thr') || '0.55');
+
+  document.getElementById('groqKey').value          = groqApiKey;
+  document.getElementById('chunkDuration').value    = String(chunkDuration);
+  document.getElementById('matchThreshold').value   = String(matchThreshold);
+}
+
+function saveSettings() {
+  groqApiKey     = document.getElementById('groqKey').value.trim();
+  chunkDuration  = parseInt(document.getElementById('chunkDuration').value);
+  matchThreshold = parseFloat(document.getElementById('matchThreshold').value);
+  localStorage.setItem('groq_key', groqApiKey);
+  localStorage.setItem('chunk_dur', String(chunkDuration));
+  localStorage.setItem('match_thr', String(matchThreshold));
+
+  // Push updated settings to plugin if connected
+  if (window.noor) {
+    window.noor.setApiKey(groqApiKey);
+    window.noor.setChunkSeconds(chunkDuration);
+    window.noor.setThreshold(matchThreshold);
+  }
+  setStatus('apiStatus', 'Settings saved', 'green');
+  showToast('Settings saved');
+}
+
+// ─── Surah list ───────────────────────────────────────────────────────────────
+function buildSurahList() {
+  const list = document.getElementById('surahList');
+  list.innerHTML = '';
+  SURAHS.forEach(([num, name, page], idx) => {
+    const item = document.createElement('div');
+    item.className = 'surah-item' + (idx === 0 ? ' active' : '');
+    item.id = `surah-item-${idx}`;
+    item.innerHTML = `
+      <span class="surah-num">${num}</span>
+      <span class="surah-name">${name}</span>
+      <span class="surah-page">p.${page}</span>
+    `;
+    item.onclick = () => selectSurah(idx);
+    list.appendChild(item);
+  });
+}
+
+function selectSurah(idx) {
+  document.querySelectorAll('.surah-item').forEach(el => el.classList.remove('active'));
+  document.getElementById(`surah-item-${idx}`).classList.add('active');
+  currentSurahIdx = idx;
+
+  const [num, name] = SURAHS[idx];
+  if (window.noor) window.noor.setSurahStart(num);
+  showToast(`Starting from سورة ${name}`);
+  addLog(`Surah set to ${name} (${num})`, 'info');
+}
+
+// ─── Plugin polling ───────────────────────────────────────────────────────────
+function startPolling() {
+  pollTimer = setInterval(pollPlugin, 1000);
+}
+
+function pollPlugin() {
+  const noor = window.noor;
+
+  if (!noor) {
+    // Plugin not yet injected — still connecting
+    if (pluginReady) {
+      pluginReady = false;
+      setStatus('pluginStatus', 'Reconnecting…', 'gold');
+      setBadge('Connecting…', false);
+      document.getElementById('reciteBtn').disabled = true;
+    }
+    return;
+  }
+
+  // Plugin is available
+  if (!pluginReady) {
+    pluginReady = true;
+    addLog('Plugin connected', 'info');
+    setBadge('Ready', true);
+    document.getElementById('reciteBtn').disabled = false;
+
+    // Push current settings to plugin
+    noor.setApiKey(groqApiKey);
+    noor.setChunkSeconds(chunkDuration);
+    noor.setThreshold(matchThreshold);
+    noor.setSurahStart(SURAHS[currentSurahIdx][0]);
+
+    // Wire transcript callback so results appear in the log
+    if (typeof noor.onTranscript === 'function') {
+      noor.onTranscript((text, matched) => {
+        document.getElementById('lastTranscript').textContent = text || '—';
+        setStatus('apiStatus', matched ? 'Matched ✓' : 'No match', matched ? 'green' : 'gold');
+        addLog((matched ? '✓ ' : '✗ ') + (text || '(empty)'), matched ? 'matched' : 'info');
+        // Update ayah display if matched
+        if (matched && window.noor && window.noor.surah > 0) {
+          const s = window.noor.surah;
+          const a = window.noor.ayah;
+          const p = window.noor.page;
+          document.getElementById('ayahDisplay').textContent = `${s}:${a}`;
+          document.getElementById('ayahDisplay').classList.remove('empty');
+          document.getElementById('ayahRef').textContent = `Page ${p}`;
+        }
+      });
+    }
+  }
+
+  // Sync corpus status
+  if (noor.corpusReady) {
+    setStatus('corpusStatus', 'Ready', 'green');
+  } else {
+    setStatus('corpusStatus', 'Loading…', 'gold');
+  }
+
+  // Sync listening state
+  const listening = noor.listening;
+  if (listening !== isReciting) {
+    isReciting = listening;
+    updateReciteBtn(listening);
+    if (listening) {
+      setBadge('Listening…', false, true);
+    } else {
+      setBadge('Ready', true);
+    }
+  }
+
+  // Sync current ayah display
+  const surah = noor.surah;
+  const ayah  = noor.ayah;
+  const page  = noor.page;
+  if (surah > 0 && ayah > 0) {
+    setStatus('pluginStatus', `${surah}:${ayah} p.${page}`, 'green');
+  } else {
+    setStatus('pluginStatus', 'Ready', 'green');
+  }
+}
+
+// ─── Recitation control ───────────────────────────────────────────────────────
+async function toggleReciting() {
+  if (!window.noor) {
+    showToast('Glasses not connected');
+    return;
+  }
+  if (isReciting) {
+    await stopReciting();
+  } else {
+    await startReciting();
+  }
+}
+
+async function startReciting() {
+  if (!groqApiKey) {
+    showToast('Please enter your Groq API key in Settings');
+    switchTab('settings');
+    return;
+  }
+  if (!window.noor.corpusReady) {
+    showToast('Corpus still loading, please wait…');
+    return;
+  }
+
+  const [surahNum] = SURAHS[currentSurahIdx];
+  addLog(`Starting recitation from surah ${surahNum}`, 'info');
+
+  try {
+    await window.noor.startListening(groqApiKey, surahNum, chunkDuration, matchThreshold);
+    isReciting = true;
+    updateReciteBtn(true);
+    setBadge('Listening…', false, true);
+    setStatus('micStatus', 'G2 mic active', 'green');
+    setStatus('apiStatus', 'Ready', 'green');
+    addLog('G2 microphone opened', 'info');
+    // Log audio diagnostics every 5 seconds
+    if (window._audioDiagTimer) clearInterval(window._audioDiagTimer);
+    window._audioDiagTimer = setInterval(() => {
+      if (!window.noor || !window.noor.listening) {
+        clearInterval(window._audioDiagTimer);
+        return;
+      }
+      const bytes = window.noor.pcmBufferBytes || 0;
+      const chunks = window.noor.pcmChunksReceived || 0;
+      addLog(`Audio: ${chunks} chunks, ${(bytes/1024).toFixed(1)} KB buffered`, 'info');
+    }, 5000);
+  } catch (e) {
+    addLog(`Failed to start: ${e.message}`, 'error');
+    showToast('Failed to start — check glasses connection');
+  }
+}
+
+async function stopReciting() {
+  try {
+    await window.noor.stopListening();
+    isReciting = false;
+    updateReciteBtn(false);
+    setBadge('Ready', true);
+    setStatus('micStatus', 'G2 glasses mic', '');
+    setStatus('apiStatus', '—', '');
+    addLog('Recitation stopped', 'info');
+  } catch (e) {
+    addLog(`Failed to stop: ${e.message}`, 'error');
+  }
+}
+
+function updateReciteBtn(listening) {
+  const btn  = document.getElementById('reciteBtn');
+  const icon = document.getElementById('reciteBtnIcon');
+  const text = document.getElementById('reciteBtnText');
+  if (listening) {
+    btn.className    = 'recite-btn listening';
+    icon.textContent = '⏹';
+    text.textContent = 'Stop Reciting';
+  } else {
+    btn.className    = 'recite-btn';
+    icon.textContent = '🎙';
+    text.textContent = 'Start Reciting';
+  }
+}
+
+// ─── UI helpers ───────────────────────────────────────────────────────────────
+function setBadge(text, connected, listening) {
+  const badge = document.getElementById('statusBadge');
+  badge.textContent = text;
+  badge.className   = 'status-badge' + (listening ? ' listening' : connected ? ' connected' : '');
+}
+
+function setStatus(id, text, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className   = 'status-value' + (cls ? ` ${cls}` : '');
+}
+
+function addLog(msg, type) {
+  const log   = document.getElementById('transcriptLog');
+  const entry = document.createElement('div');
+  entry.className = 'entry' + (type ? ` ${type}` : '');
+  const time  = new Date().toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  entry.textContent = `[${time}] ${msg}`;
+  log.insertBefore(entry, log.firstChild);
+  while (log.children.length > 60) log.removeChild(log.lastChild);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const names = ['surah', 'settings', 'log'];
+    t.className = 'tab' + (names[i] === name ? ' active' : '');
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+}
+</script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
