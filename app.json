@@ -2,13 +2,21 @@
   "package_id": "com.noor.recite",
   "edition": "202601",
   "name": "Noor Recite",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "min_app_version": "1.0.0",
   "min_sdk_version": "0.0.10",
   "entrypoint": "index.html",
   "permissions": [
-    { "name": "g2-microphone", "desc": "Record audio from G2 glasses mic for Quran recitation recognition" },
-    { "name": "network", "desc": "Send audio to Groq API for transcription" }
+    {
+      "name": "g2-microphone",
+      "desc": "Record audio from G2 glasses mic for Quran recitation recognition"
+    },
+    {
+      "name": "network",
+      "desc": "Send audio to Groq API for transcription"
+    }
   ],
-  "supported_languages": ["en"]
+  "supported_languages": [
+    "en"
+  ]
 }

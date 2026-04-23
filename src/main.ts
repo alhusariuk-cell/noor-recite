@@ -707,7 +707,31 @@ async function main(): Promise<void> {
     enqueueRender(() => renderIdle())
 
     bridge.onEvenHubEvent((event: any) => {
-      if (!event.audioEvent || !isListening) return
+      // ── Gesture events ────────────────────────────────────────────────────
+      if (!event.audioEvent) {
+        const rawType =
+          event?.sysEvent?.eventType ??
+          event?.jsonData?.eventType ??
+          event?.textEvent?.eventType ??
+          event?.eventType ??
+          event?.data?.eventType
+        const evType = (typeof rawType === 'number') ? rawType : null
+        if (evType === 0) {
+          // Single tap → toggle listening
+          if (isListening) {
+            _stopListening()
+          } else {
+            // Re-use last settings from window.noor.startListening call
+            if (groqApiKey) _startListening()
+          }
+        } else if (evType === 3) {
+          // Double tap → exit plugin
+          bridge.shutDownPageContainer(0)
+        }
+        return
+      }
+      // ── Audio events ──────────────────────────────────────────────────────
+      if (!isListening) return
       const pcm = event.audioEvent.audioPcm
       if (!pcm || pcm.length === 0) return
       let chunk: Uint8Array
